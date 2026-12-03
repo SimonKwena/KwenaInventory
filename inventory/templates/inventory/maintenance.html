@@ -188,6 +188,7 @@
                     <td>{{ record.repair_cost|default:"&mdash;" }}</td>
                     <td>{{ record.notes|default:"&mdash;" }}</td>
                     <td class="actions-cell">
+                        <a class="button-link btn-sm" href="{% url 'inventory:maintenance_slip' record.pk %}">Slip</a>
                         {% if request.user.is_superuser %}
                         <form method="post" action="{% url 'inventory:maintenance_delete' record.pk %}" data-live-submit style="display:inline;">
                             {% csrf_token %}
