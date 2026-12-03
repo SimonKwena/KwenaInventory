@@ -1,190 +1,163 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
 {% load static %}
-
-{% block title %}Maintenance Slip KW-M{{ record.pk }} | Kwena Gear Room{% endblock %}
-
-{% block content %}
-<div class="card">
-    <div class="action-bar">
-        <div>
-            <h2>Maintenance Slip</h2>
-            <p class="section-note">Reference: <strong>KW-M{{ record.pk }}</strong></p>
-        </div>
-        <div class="actions">
-            <a class="button-link secondary" href="{% url 'inventory:maintenance' %}">Back to maintenance</a>
-            <button type="button" class="button-link" onclick="window.print()">Print slip</button>
-        </div>
-    </div>
-</div>
-<script>window.onload = function() { window.print(); };</script>
-
-<div style="font-family:'Inter',system-ui,sans-serif;max-width:780px;margin:24px auto;color:#1a1a1a;background:#fff;">
-
-    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #1a1a1a;padding-bottom:14px;margin-bottom:22px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-            <img src="{% static 'images/kwena-logo-black.png' %}" alt="Kwena Music" style="width:56px;height:56px;object-fit:contain;">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Slip KW-M{{ record.pk }} | Kwena Gear Room</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family:'Inter',system-ui,sans-serif; color:#1a1a1a; background:#fff; font-size:11px; line-height:1.4; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        .slip-doc { max-width:780px; margin:20px auto; background:#fff; padding:24px; border:1px solid #e0e0e0; border-radius:4px; }
+        .slip-header { display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #1a1a1a; padding-bottom:14px; margin-bottom:22px; }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .brand img { width:56px; height:56px; object-fit:contain; }
+        .brand-name { font-size:1.2rem; font-weight:800; letter-spacing:-0.02em; line-height:1.1; }
+        .brand-sub { font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:#555; font-weight:600; margin-top:2px; }
+        .slip-meta { text-align:right; }
+        .slip-label { font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; color:#666; margin-bottom:2px; }
+        .slip-ref { font-family:'Courier New',monospace; font-weight:800; font-size:1rem; letter-spacing:0.08em; }
+        .meta-grid { display:flex; gap:24px; margin-bottom:22px; padding:10px 14px; background:#f4f4f4; border:1px solid #e0e0e0; border-radius:3px; font-size:0.82rem; }
+        .meta-grid > div { flex:1; }
+        .meta-caption { font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:#888; margin-bottom:2px; }
+        .meta-value { font-weight:700; }
+        .status-block { margin-bottom:22px; }
+        .section-title { font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:#555; font-weight:700; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid #ddd; }
+        .status-pill { display:inline-block; padding:4px 10px; border:2px solid #1a1a1a; border-radius:3px; font-size:0.68rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; margin-top:3px; }
+        .overdue { display:inline-block; margin-left:8px; padding:4px 8px; background:#fee2e2; color:#991b1b; border-radius:3px; font-size:0.68rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
+        table.details { width:100%; border-collapse:collapse; font-size:0.84rem; margin-bottom:22px; }
+        table.details td { padding:6px 10px; border-bottom:1px solid #e8e8e8; vertical-align:top; }
+        table.details td.k { color:#555; width:30%; }
+        .notes-block { margin-bottom:22px; padding:10px 14px; border-left:3px solid #1a1a1a; background:#fafafa; }
+        .notes-title { font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:#555; font-weight:700; margin-bottom:4px; }
+        .photos-block { margin-bottom:22px; }
+        .photos-grid { display:flex; flex-wrap:wrap; gap:8px; }
+        .photo-item { border:1px solid #ddd; border-radius:3px; overflow:hidden; }
+        .photo-item img { width:140px; height:100px; object-fit:cover; display:block; }
+        .photo-caption { padding:4px 6px; font-size:0.72rem; color:#555; }
+        .footer { margin-top:30px; padding-top:14px; border-top:2px solid #1a1a1a; text-align:center; font-size:0.72rem; color:#888; }
+        @media print {
+            body { background:#fff !important; }
+            .slip-doc { margin:0 !important; border:none !important; box-shadow:none !important; padding:0 !important; width:100% !important; max-width:none !important; }
+            .no-print { display:none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="slip-doc">
+    <div class="slip-header">
+        <div class="brand">
+            <img src="{% static 'images/kwena-logo-black.png' %}" alt="Kwena Music">
             <div>
-                <div style="font-size:1.2rem;font-weight:800;letter-spacing:-0.02em;line-height:1.1;">Kwena Music</div>
-                <div style="font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:#555;font-weight:600;margin-top:2px;">Maintenance Slip</div>
+                <div class="brand-name">Kwena Music</div>
+                <div class="brand-sub">Maintenance Slip</div>
             </div>
         </div>
-        <div style="text-align:right;">
-            <div style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:#666;">Slip ref</div>
-            <div style="font-family:'Courier New',monospace;font-weight:800;font-size:1rem;letter-spacing:0.08em;">KW-M{{ record.pk }}</div>
-            <div style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:#666;margin-top:6px;">Issued</div>
+        <div class="slip-meta">
+            <div class="slip-label">Slip ref</div>
+            <div class="slip-ref">KW-M{{ record.pk }}</div>
+            <div class="slip-label" style="margin-top:6px;">Issued</div>
             <div style="font-weight:600;">{{ record.started_at|date:"d M Y" }}</div>
         </div>
     </div>
 
-    <div style="display:flex;gap:24px;margin-bottom:22px;padding:10px 14px;background:#f4f4f4;border:1px solid #e0e0e0;border-radius:3px;font-size:0.82rem;">
-        <div style="flex:1;">
-            <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#888;">Item</span>
-            <div style="font-weight:700;">{{ record.item.name }}</div>
+    <div class="meta-grid">
+        <div>
+            <div class="meta-caption">Item</div>
+            <div class="meta-value">{{ record.item.name }}</div>
         </div>
-        <div style="width:1px;background:#ddd;"></div>
-        <div style="flex:1;">
-            <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#888;">Catalog item</span>
-            <div style="font-weight:600;color:#555;">{{ record.item.catalog_item.name|default:"&mdash;" }}</div>
+        <div>
+            <div class="meta-caption">Catalog item</div>
+            <div class="meta-value">{{ record.item.catalog_item.name|default:"&mdash;" }}</div>
         </div>
-        <div style="width:1px;background:#ddd;"></div>
-        <div style="flex:1;">
-            <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#888;">Quantity</span>
-            <div style="font-weight:700;">{{ record.quantity }} unit{{ record.quantity|pluralize }}</div>
+        <div>
+            <div class="meta-caption">Quantity</div>
+            <div class="meta-value">{{ record.quantity }} unit{{ record.quantity|pluralize }}</div>
         </div>
-        <div style="width:1px;background:#ddd;"></div>
-        <div style="flex:1;">
-            <span style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#888;">Location</span>
-            <div style="font-weight:600;color:#555;">{{ record.location.name|default:record.item.location.name|default:"&mdash;" }}</div>
+        <div>
+            <div class="meta-caption">Location</div>
+            <div class="meta-value">{{ record.location.name|default:record.item.location.name|default:"&mdash;" }}</div>
         </div>
     </div>
 
-    <div style="margin-bottom:22px;">
-        <div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:#555;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #ddd;">Status</div>
-        <div style="display:inline-block;padding:4px 10px;border:2px solid #1a1a1a;border-radius:3px;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-top:3px;">
-            {% if record.status == "pending_approval" %}Pending approval
-            {% elif record.status == "approved" %}Approved
-            {% elif record.status == "in_service" %}In service
-            {% elif record.status == "completed" %}Completed
-            {% elif record.status == "written_off" %}Written off
-            {% else %}{{ record.get_status_display }}{% endif %}
+    <div class="status-block">
+        <div class="section-title">Status</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span class="status-pill">
+                {% if record.status == "pending_approval" %}Pending approval
+                {% elif record.status == "approved" %}Approved
+                {% elif record.status == "in_service" %}In service
+                {% elif record.status == "completed" %}Completed
+                {% elif record.status == "written_off" %}Written off
+                {% else %}{{ record.get_status_display }}{% endif %}
+            </span>
+            {% if record.is_overdue %}<span class="overdue">Overdue</span>{% endif %}
         </div>
-        {% if record.is_overdue %}
-        <span style="display:inline-block;margin-left:8px;padding:4px 8px;background:#fee2e2;color:#991b1b;border-radius:3px;font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Overdue</span>
-        {% endif %}
     </div>
 
-    <div style="margin-bottom:22px;">
-        <div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:#555;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #ddd;">Service details</div>
-        <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
-            <tbody>
-                {% if record.maintenance_type %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Service type</td>
-                    <td style="padding:6px 10px;">{{ record.get_maintenance_type_display }}</td>
-                </tr>
-                {% endif %}
-                {% if record.vendor %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Repair shop / vendor</td>
-                    <td style="padding:6px 10px;">{{ record.vendor }}</td>
-                </tr>
-                {% endif %}
-                {% if record.repair_cost %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Repair cost</td>
-                    <td style="padding:6px 10px;">{{ record.repair_cost }}</td>
-                </tr>
-                {% endif %}
-                {% if record.warranty_covered %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Warranty covered</td>
-                    <td style="padding:6px 10px;">Yes</td>
-                </tr>
-                {% endif %}
-                {% if record.expected_return %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Expected back</td>
-                    <td style="padding:6px 10px;">{{ record.expected_return|date:"d M Y" }}{% if record.is_overdue %} &middot; <span style="color:#991b1b;font-weight:700;">overdue</span>{% endif %}</td>
-                </tr>
-                {% endif %}
-                {% if record.reason %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Issue / reason</td>
-                    <td style="padding:6px 10px;">{{ record.reason }}</td>
-                </tr>
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
+    <table class="details">
+        <tbody>
+            {% if record.maintenance_type %}
+            <tr><td class="k">Service type</td><td>{{ record.get_maintenance_type_display }}</td></tr>
+            {% endif %}
+            {% if record.vendor %}
+            <tr><td class="k">Repair shop / vendor</td><td>{{ record.vendor }}</td></tr>
+            {% endif %}
+            {% if record.repair_cost %}
+            <tr><td class="k">Repair cost</td><td>{{ record.repair_cost }}</td></tr>
+            {% endif %}
+            {% if record.warranty_covered %}
+            <tr><td class="k">Warranty covered</td><td>Yes</td></tr>
+            {% endif %}
+            {% if record.expected_return %}
+            <tr><td class="k">Expected back</td><td>{{ record.expected_return|date:"d M Y" }}{% if record.is_overdue %} &middot; <span style="color:#991b1b;font-weight:700;">overdue</span>{% endif %}</td></tr>
+            {% endif %}
+            {% if record.reason %}
+            <tr><td class="k">Issue / reason</td><td>{{ record.reason }}</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
 
-    <div style="margin-bottom:22px;">
-        <div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:#555;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #ddd;">People</div>
-        <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
-            <tbody>
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Reported by</td>
-                    <td style="padding:6px 10px;">{{ record.reported_by_name|default:record.reported_by.username|default:"&mdash;" }}</td>
-                </tr>
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Reported at</td>
-                    <td style="padding:6px 10px;">{{ record.started_at|date:"d M Y, H:i" }}</td>
-                </tr>
-                {% if record.approved_by %}
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Approved by</td>
-                    <td style="padding:6px 10px;">{{ record.approved_by_name|default:record.approved_by.username }}</td>
-                </tr>
-                <tr style="border-bottom:1px solid #e8e8e8;">
-                    <td style="padding:6px 10px;color:#555;width:30%;">Approved at</td>
-                    <td style="padding:6px 10px;">{{ record.approved_at|date:"d M Y, H:i" }}</td>
-                </tr>
-                {% endif %}
-                {% if record.collected_by %}
-                <tr>
-                    <td style="padding:6px 10px;color:#555;width:30%;">Collected by</td>
-                    <td style="padding:6px 10px;">{{ record.collected_by_name|default:record.collected_by.username }}</td>
-                </tr>
-                {% endif %}
-            </tbody>
-        </table>
-    </div>
+    <table class="details">
+        <tbody>
+            <tr><td class="k">Reported by</td><td>{{ record.reported_by_name|default:record.reported_by.username|default:"&mdash;" }}</td></tr>
+            <tr><td class="k">Reported at</td><td>{{ record.started_at|date:"d M Y, H:i" }}</td></tr>
+            {% if record.approved_by %}
+            <tr><td class="k">Approved by</td><td>{{ record.approved_by_name|default:record.approved_by.username }}</td></tr>
+            <tr><td class="k">Approved at</td><td>{{ record.approved_at|date:"d M Y, H:i" }}</td></tr>
+            {% endif %}
+            {% if record.collected_by %}
+            <tr><td class="k">Collected by</td><td>{{ record.collected_by_name|default:record.collected_by.username }}</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
 
     {% if record.notes %}
-    <div style="margin-bottom:22px;padding:10px 14px;border-left:3px solid #1a1a1a;background:#fafafa;">
-        <div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#555;font-weight:700;margin-bottom:4px;">Notes</div>
+    <div class="notes-block">
+        <div class="notes-title">Notes</div>
         <p style="margin:0;font-size:0.86rem;color:#333;">{{ record.notes }}</p>
     </div>
     {% endif %}
 
     {% if record.photos.exists %}
-    <div style="margin-bottom:22px;">
-        <div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:#555;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #ddd;">Photos</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <div class="photos-block">
+        <div class="section-title">Photos</div>
+        <div class="photos-grid">
             {% for photo in record.photos.all %}
-            <div style="border:1px solid #ddd;border-radius:3px;overflow:hidden;">
-                <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Maintenance photo' }}" style="width:140px;height:100px;object-fit:cover;display:block;">
-                {% if photo.caption %}
-                <div style="padding:4px 6px;font-size:0.72rem;color:#555;">{{ photo.caption }}</div>
-                {% endif %}
+            <div class="photo-item">
+                <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Maintenance photo' }}">
+                {% if photo.caption %}<div class="photo-caption">{{ photo.caption }}</div>{% endif %}
             </div>
             {% endfor %}
         </div>
     </div>
     {% endif %}
 
-    <div style="border-top:2px solid #1a1a1a;padding-top:10px;text-align:center;">
-        <p style="margin:0;font-size:0.72rem;color:#888;">Kwena Music &middot; Maintenance Slip KW-M{{ record.pk }} &middot; {{ record.started_at|date:"Y-m-d H:i" }}</p>
+    <div class="footer">
+        Kwena Music &middot; Maintenance Slip KW-M{{ record.pk }} &middot; {{ record.started_at|date:"Y-m-d H:i" }}
     </div>
-
 </div>
-
-<style>
-    @media print {
-        body { background: #fff !important; }
-        .card, .action-bar, .actions, .topbar, .nav-menu, .message-bar, .site-footer, .back-to-top { display: none !important; }
-        .container { padding: 0 !important; }
-        button[onclick="window.print()"] { display: none !important; }
-        a { text-decoration: none !important; color: inherit !important; }
-    }
-</style>
-{% endblock %}
+<script>window.onload = function() { window.print(); };</script>
+</body>
+</html>
