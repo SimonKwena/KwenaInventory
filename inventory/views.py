@@ -2764,9 +2764,8 @@ def maintenance_write_off(request, pk):
     return redirect("inventory:maintenance")
 
 
-@login_required
 def maintenance_slip(request, pk):
-    """Printable maintenance slip for management approval."""
+    """Printable maintenance slip for management approval. Viewable anytime."""
     record = get_object_or_404(
         Maintenance.objects.select_related("item", "item__catalog_item", "reported_by", "approved_by", "collected_by", "completed_by", "location"),
         pk=pk,
@@ -2805,6 +2804,16 @@ def maintenance_photo_add(request, pk):
     )
     messages.success(request, "Photo added.")
     return redirect("inventory:maintenance_detail", pk=pk)
+
+
+@require_POST
+@user_passes_test(lambda user: user.is_superuser)
+def maintenance_delete(request, pk):
+    record = get_object_or_404(Maintenance, pk=pk)
+    item_name = record.item.name
+    record.delete()
+    messages.success(request, f"Maintenance record for {item_name} deleted.")
+    return redirect("inventory:maintenance")
 
 
 def live_version(request):

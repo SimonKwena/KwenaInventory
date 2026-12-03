@@ -44,6 +44,7 @@ urlpatterns = [
     path("maintenance/<int:pk>/write-off/", views.maintenance_write_off, name="maintenance_write_off"),
     path("maintenance/<int:pk>/slip/", views.maintenance_slip, name="maintenance_slip"),
     path("maintenance/<int:pk>/photo/", views.maintenance_photo_add, name="maintenance_photo_add"),
+    path("maintenance/<int:pk>/delete/", views.maintenance_delete, name="maintenance_delete"),
     path("landing/", views.landing, name="landing"),
     path("staff/", views.staff_home, name="staff_home"),
     path("teacher/", views.teacher_home, name="teacher_home"),

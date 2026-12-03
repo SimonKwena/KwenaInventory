@@ -142,6 +142,12 @@
                 <div class="actions">
                     <button type="submit" class="button-link btn-sm manage-return" data-action="return">Return</button>
                     <button type="submit" formaction="{% url 'inventory:maintenance_write_off' record.pk %}" class="button-link danger btn-sm manage-writeoff" data-action="writeoff" data-item-name="{{ record.item.name }}">Could not be fixed</button>
+                    {% if is_staff %}
+                    <form method="post" action="{% url 'inventory:maintenance_delete' record.pk %}" data-live-submit style="display:inline;margin-left:8px;">
+                        {% csrf_token %}
+                        <button type="submit" class="button-link danger btn-sm" onclick="return confirm('Delete this maintenance record?')" title="Delete">× Delete</button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
         </form>

@@ -55,6 +55,12 @@
                             {% csrf_token %}
                             <button type="submit" class="button-link btn-sm">Approve</button>
                         </form>
+                        {% if request.user.is_superuser %}
+                        <form method="post" action="{% url 'inventory:maintenance_delete' record.pk %}" data-live-submit style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="button-link danger btn-sm" onclick="return confirm('Delete this maintenance record?')" title="Delete">×</button>
+                        </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -90,6 +96,12 @@
                             {% csrf_token %}
                             <button type="submit" class="button-link btn-sm">Collect for Service</button>
                         </form>
+                        {% if request.user.is_superuser %}
+                        <form method="post" action="{% url 'inventory:maintenance_delete' record.pk %}" data-live-submit style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="button-link danger btn-sm" onclick="return confirm('Delete this maintenance record?')" title="Delete">×</button>
+                        </form>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -134,6 +146,12 @@
                             <button type="submit" form="manage-form-{{ record.pk }}" formaction="{% url 'inventory:maintenance_complete' record.pk %}" class="button-link btn-sm manage-return" data-action="return">Return</button>
                             <button type="submit" form="manage-form-{{ record.pk }}" formaction="{% url 'inventory:maintenance_write_off' record.pk %}" class="button-link danger btn-sm manage-writeoff" data-action="writeoff" data-item-name="{{ record.item.name }}">Could not be fixed</button>
                         </span>
+                        {% if request.user.is_superuser %}
+                        <form method="post" action="{% url 'inventory:maintenance_delete' record.pk %}" data-live-submit style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="button-link danger btn-sm" onclick="return confirm('Delete this maintenance record?')" title="Delete">×</button>
+                        </form>
+                        {% endif %}
                     </td>
                     {% endif %}
                 </tr>
@@ -149,7 +167,7 @@
     <div class="table-wrapper">
         <table>
             <thead>
-                <tr><th>Item</th><th>Qty</th><th>Type</th><th>Location</th><th>Outcome</th><th>Completed</th><th>By</th><th>Cost</th><th>Notes</th></tr>
+                <tr><th>Item</th><th>Qty</th><th>Type</th><th>Location</th><th>Outcome</th><th>Completed</th><th>By</th><th>Cost</th><th>Notes</th><th>Actions</th></tr>
             </thead>
             <tbody>
                 {% for record in completed_records %}
@@ -169,9 +187,17 @@
                     <td>{{ record.completed_by_name|default:record.completed_by.username|default:"&mdash;" }}</td>
                     <td>{{ record.repair_cost|default:"&mdash;" }}</td>
                     <td>{{ record.notes|default:"&mdash;" }}</td>
+                    <td class="actions-cell">
+                        {% if request.user.is_superuser %}
+                        <form method="post" action="{% url 'inventory:maintenance_delete' record.pk %}" data-live-submit style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="button-link danger btn-sm" onclick="return confirm('Delete this maintenance record?')" title="Delete">×</button>
+                        </form>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="9">No completed maintenance records yet.</td></tr>
+                <tr><td colspan="10">No completed maintenance records yet.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
