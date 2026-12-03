@@ -493,6 +493,23 @@ class MaintenanceForm(forms.Form):
         label="Location (where it is for service)",
     )
     quantity = forms.IntegerField(min_value=1, initial=1, label="Quantity", required=True)
+    maintenance_type = forms.ChoiceField(
+        choices=Maintenance.MAINTENANCE_TYPE_CHOICES,
+        required=False,
+        label="Service type",
+    )
+    vendor = forms.CharField(
+        required=False,
+        label="Repair shop / vendor",
+    )
+    repair_cost = forms.DecimalField(
+        max_digits=10, decimal_places=2, required=False,
+        label="Repair cost",
+    )
+    warranty_covered = forms.BooleanField(
+        required=False,
+        label="Covered under warranty",
+    )
     reason = forms.CharField(
         widget=forms.Textarea(attrs={"rows": 2}),
         required=True,

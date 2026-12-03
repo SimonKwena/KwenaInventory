@@ -1026,7 +1026,7 @@ def get_user_request_history(user):
 
 
 @db_transaction.atomic
-def create_maintenance_request(item, *, user=None, reason="", expected_return=None, quantity=1, location=None):
+def create_maintenance_request(item, *, user=None, reason="", expected_return=None, quantity=1, location=None, maintenance_type="", vendor="", repair_cost=None, warranty_covered=False):
     """Create a maintenance request (pending approval). Stock is NOT moved yet."""
     item = StockEntry.objects.select_for_update().get(pk=item.pk)
     quantity = max(1, int(quantity))
@@ -1038,6 +1038,10 @@ def create_maintenance_request(item, *, user=None, reason="", expected_return=No
         reason=reason,
         reported_by=user,
         expected_return=_localize(expected_return),
+        maintenance_type=maintenance_type,
+        vendor=vendor,
+        repair_cost=repair_cost,
+        warranty_covered=warranty_covered,
         status="pending_approval",
     )
 

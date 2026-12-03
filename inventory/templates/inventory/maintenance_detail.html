@@ -11,6 +11,7 @@
             </div>
             <div class="actions">
                 <a class="button-link secondary" href="{% url 'inventory:maintenance' %}">Back to maintenance</a>
+                <a class="button-link" href="{% url 'inventory:maintenance_slip' record.pk %}">Print slip</a>
             </div>
         </div>
     </div>
@@ -73,9 +74,31 @@
                 <dd>{{ record.quantity }}</dd>
             </div>
             <div class="detail-row">
+                <dt>Service type</dt>
+                <dd>{{ record.get_maintenance_type_display|default:"&mdash;" }}</dd>
+            </div>
+            <div class="detail-row">
                 <dt>Location</dt>
                 <dd>{% with loc=record.location|default:record.item.location %}{{ loc.name|default:"&mdash;" }}{% endwith %}</dd>
             </div>
+            {% if record.vendor %}
+            <div class="detail-row">
+                <dt>Repair shop / vendor</dt>
+                <dd>{{ record.vendor }}</dd>
+            </div>
+            {% endif %}
+            {% if record.repair_cost %}
+            <div class="detail-row">
+                <dt>Repair cost</dt>
+                <dd>{{ record.repair_cost }}</dd>
+            </div>
+            {% endif %}
+            {% if record.warranty_covered %}
+            <div class="detail-row">
+                <dt>Warranty covered</dt>
+                <dd>Yes</dd>
+            </div>
+            {% endif %}
             {% if record.completed_at %}
             <div class="detail-row">
                 <dt>Outcome</dt>
@@ -88,6 +111,22 @@
             {% endif %}
         </dl>
     </div>
+
+    {% if record.photos.exists %}
+    <div class="card">
+        <h3>Photos</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            {% for photo in record.photos.all %}
+            <div style="border:1px solid #ddd;border-radius:3px;overflow:hidden;">
+                <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Maintenance photo' }}" style="width:160px;height:120px;object-fit:cover;display:block;">
+                {% if photo.caption %}
+                <div style="padding:4px 6px;font-size:0.72rem;color:#555;">{{ photo.caption }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 
     {% if is_staff %}
     <div class="card">
@@ -103,6 +142,27 @@
                 <div class="actions">
                     <button type="submit" class="button-link btn-sm manage-return" data-action="return">Return</button>
                     <button type="submit" formaction="{% url 'inventory:maintenance_write_off' record.pk %}" class="button-link danger btn-sm manage-writeoff" data-action="writeoff" data-item-name="{{ record.item.name }}">Could not be fixed</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Add photo</h3>
+        <p class="section-note">Attach a damage photo, repair photo, or receipt.</p>
+        <form method="post" action="{% url 'inventory:maintenance_photo_add' record.pk %}" enctype="multipart/form-data" data-live-submit>
+            {% csrf_token %}
+            <div class="form-row form-row-half">
+                <div>
+                    <label class="label" for="id-image">Image</label>
+                    <input type="file" name="image" id="id-image" accept="image/*" required>
+                </div>
+                <div>
+                    <label class="label" for="id-caption">Caption (optional)</label>
+                    <input type="text" name="caption" id="id-caption" class="text-input" placeholder="e.g. Cracked screen">
+                </div>
+                <div class="actions" style="margin-top:8px;">
+                    <button type="submit" class="button-link">Upload photo</button>
                 </div>
             </div>
         </form>

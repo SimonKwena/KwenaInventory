@@ -2638,11 +2638,16 @@ def maintenance_list(request):
         record.is_overdue = bool(record.expected_return and record.expected_return < now)
 
     # Stats for dashboard
+    overdue_count = sum(
+        1 for r in open_records
+        if r.expected_return and not r.completed_at and r.expected_return < now
+    )
     stats = {
         "pending_approval": pending_approval.count(),
         "awaiting_collection": awaiting_collection.count(),
         "in_service": in_service.count(),
         "completed": completed_records.count(),
+        "overdue": overdue_count,
     }
 
     form = MaintenanceForm(request.GET or None, user=request.user)
@@ -2713,6 +2718,10 @@ def maintenance_start(request):
         expected_return=form.cleaned_data.get("expected_return"),
         quantity=quantity,
         location=form.cleaned_data.get("location"),
+        maintenance_type=form.cleaned_data.get("maintenance_type", ""),
+        vendor=form.cleaned_data.get("vendor", ""),
+        repair_cost=form.cleaned_data.get("repair_cost"),
+        warranty_covered=form.cleaned_data.get("warranty_covered", False),
     )
     applied_quantity = record.quantity
     messages.success(request, f"{applied_quantity} x {item.name} sent for maintenance approval.")
@@ -2753,6 +2762,49 @@ def maintenance_write_off(request, pk):
     write_off_maintenance(record, user=request.user, notes=request.POST.get("notes", ""))
     messages.success(request, f"{record.item.name} written off (could not be fixed).")
     return redirect("inventory:maintenance")
+
+
+@login_required
+def maintenance_slip(request, pk):
+    """Printable maintenance slip for management approval."""
+    record = get_object_or_404(
+        Maintenance.objects.select_related("item", "item__catalog_item", "reported_by", "approved_by", "collected_by", "completed_by", "location"),
+        pk=pk,
+    )
+    # Teachers may only view their own submissions; staff may view any.
+    if not is_staff_role(request.user) and record.reported_by_id != request.user.id:
+        messages.error(request, "You can only view maintenance slips you submitted.")
+        return redirect("inventory:maintenance")
+    now = timezone.now()
+    record.is_overdue = bool(record.expected_return and not record.completed_at and record.expected_return < now)
+    return render(
+        request,
+        "inventory/maintenance_slip.html",
+        {
+            "record": record,
+            "is_staff": bool(request.user.is_staff),
+            "now": now,
+        },
+    )
+
+
+@require_POST
+@user_passes_test(lambda user: user.is_staff)
+def maintenance_photo_add(request, pk):
+    record = get_object_or_404(Maintenance, pk=pk)
+    image = request.FILES.get("image")
+    caption = request.POST.get("caption", "")
+    if not image:
+        messages.error(request, "No image uploaded.")
+        return redirect("inventory:maintenance_detail", pk=pk)
+    MaintenancePhoto.objects.create(
+        maintenance=record,
+        image=image,
+        caption=caption,
+        uploaded_by=request.user,
+    )
+    messages.success(request, "Photo added.")
+    return redirect("inventory:maintenance_detail", pk=pk)
 
 
 def live_version(request):

@@ -751,6 +751,31 @@ class Maintenance(models.Model):
         max_length=20, choices=OUTCOME_CHOICES, blank=True,
         help_text="How the maintenance ended once the item came back (blank while open).",
     )
+    MAINTENANCE_TYPE_CHOICES = [
+        ("repair", "Repair"),
+        ("calibration", "Calibration"),
+        ("cleaning", "Cleaning"),
+        ("battery_replacement", "Battery replacement"),
+        ("firmware_update", "Firmware update"),
+        ("inspection", "Inspection"),
+        ("other", "Other"),
+    ]
+    maintenance_type = models.CharField(
+        max_length=30, choices=MAINTENANCE_TYPE_CHOICES, blank=True,
+        help_text="Type of service being performed.",
+    )
+    vendor = models.CharField(
+        max_length=150, blank=True,
+        help_text="External repair shop or vendor (if any).",
+    )
+    repair_cost = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text="Cost of the repair/service in local currency.",
+    )
+    warranty_covered = models.BooleanField(
+        default=False,
+        help_text="Whether the repair is covered under warranty.",
+    )
 
     class Meta:
         ordering = ["-started_at"]
@@ -776,6 +801,32 @@ class Maintenance(models.Model):
     @property
     def is_in_service(self):
         return self.status == "in_service"
+
+    @property
+    def is_overdue(self):
+        if self.completed_at or not self.expected_return:
+            return False
+        return self.expected_return < timezone.now()
+
+
+class MaintenancePhoto(models.Model):
+    """Photo attachment for a maintenance record (damage, repair, receipt)."""
+
+    maintenance = models.ForeignKey(
+        Maintenance, on_delete=models.CASCADE, related_name="photos"
+    )
+    image = models.ImageField(upload_to="maintenance_photos/")
+    caption = models.CharField(max_length=200, blank=True)
+    uploaded_at = models.DateTimeField(default=timezone.now)
+    uploaded_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, blank=True, null=True,
+    )
+
+    class Meta:
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        return f"Photo for {self.maintenance.item.name} ({self.uploaded_at:%d %b %Y})"
 
 
 class StockTake(models.Model):
