@@ -802,7 +802,6 @@ class Maintenance(models.Model):
     def is_in_service(self):
         return self.status == "in_service"
 
-    @property
     def is_overdue(self):
         if self.completed_at or not self.expected_return:
             return False
